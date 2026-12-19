@@ -79,13 +79,11 @@ Panel {
     stdout: SplitParser { onRead: function(line) { root.consume(line) } }
   }
 
-  Process {
-    id: launcher
-    // Focus the running TMOG window, otherwise start the app.
-    command: ["bash", "-c",
-      "hyprctl clients -j | grep -q com.tmog.taskmanager "
+  // Focus the running TMOG window, otherwise start the app detached from the shell.
+  function openTmog() {
+    Util.execDetached("hyprctl clients -j | grep -q com.tmog.taskmanager "
       + "&& hyprctl dispatch 'hl.dsp.focus({ window = \"class:com.tmog.taskmanager\" })' "
-      + "|| gtk-launch tmog"]
+      + "|| uwsm-app -- gtk-launch com.tmog.taskmanager")
   }
 
   BarIconButton {
@@ -96,7 +94,7 @@ Panel {
     tooltipText: "TMOG"
     onPressed: function(buttonCode) {
       if (buttonCode === Qt.MiddleButton && root.setting("openTmogOnMiddleClick", true))
-        launcher.running = true
+        root.openTmog()
       else root.toggle()
     }
   }
@@ -161,7 +159,7 @@ Panel {
               hoverEnabled: true
               cursorShape: Qt.PointingHandCursor
               onClicked: {
-                launcher.running = true
+                root.openTmog()
                 root.close()
               }
             }
